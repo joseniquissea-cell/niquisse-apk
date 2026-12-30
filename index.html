@@ -138,6 +138,52 @@ nav button{background:none;border:0;color:#75849a;font-size:11px;font-weight:700
 </nav>
 <div class="toast" id="toast"></div>
 <script>
+const PIN_KEY='niquisse_pin_hash_v1';
+const AUTH_KEY='niquisse_authenticated_v1';
+const pinForm=document.getElementById('pinForm');
+const pinInput=document.getElementById('pinInput');
+const pinPrompt=document.getElementById('loginPrompt');
+const pinButton=document.getElementById('pinButton');
+const pinError=document.getElementById('pinError');
+async function hashPin(pin){
+  const data=new TextEncoder().encode(pin);
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function setupPinScreen(){
+  const hasPin=!!localStorage.getItem(PIN_KEY);
+  pinPrompt.textContent=hasPin?'Introduza a sua senha para entrar no aplicativo.':'Crie uma senha de 4 a 8 números para proteger o acesso ao aplicativo.';
+  pinButton.textContent=hasPin?'Entrar':'Criar senha';
+  document.getElementById('loginScreen').classList.toggle('hidden',sessionStorage.getItem(AUTH_KEY)==='1');
+}
+pinForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pin=pinInput.value.trim();
+  pinError.textContent='';
+  if(!/^\d{4,8}$/.test(pin)){pinError.textContent='A senha deve ter entre 4 e 8 números.';return;}
+  pinButton.disabled=true;
+  try{
+    const saved=localStorage.getItem(PIN_KEY);
+    const hash=await hashPin(pin);
+    if(saved && saved!==hash){pinError.textContent='Senha incorreta. Tente novamente.';return;}
+    if(!saved)localStorage.setItem(PIN_KEY,hash);
+    sessionStorage.setItem(AUTH_KEY,'1');
+    document.getElementById('loginScreen').classList.add('hidden');
+    pinInput.value='';
+    render();
+  }catch(err){pinError.textContent='Não foi possível guardar a senha neste navegador. Ative o armazenamento e tente novamente.';}
+  finally{pinButton.disabled=false;}
+});
+function changePin(){
+  if(!confirm('Deseja criar uma nova senha?'))return;
+  localStorage.removeItem(PIN_KEY);
+  sessionStorage.removeItem(AUTH_KEY);
+  pinPrompt.textContent='Crie uma nova senha de 4 a 8 números para proteger o acesso ao aplicativo.';
+  pinButton.textContent='Criar senha';
+  document.getElementById('loginScreen').classList.remove('hidden');
+  pinInput.value='';pinError.textContent='';
+}
+setupPinScreen();
 const KEY='niquisse_sales_v1';
 let sales=[];
 try{sales=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){sales=[]}
