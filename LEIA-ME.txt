@@ -1,0 +1,24 @@
+NIQUISSE APK — PWA V1.1
+
+Novidades:
+- Escolha de tema: azul e branco, vermelho e branco, preto ou cinzento.
+- Ecrã de entrada protegido por PIN de 4 a 8 números.
+- Alteração do PIN nas Definições.
+- PIN guardado como hash SHA-256 no armazenamento local.
+
+Continuam disponíveis:
+- Dashboard e estatísticas.
+- Registo manual de MB e valor em MT.
+- Histórico e relatórios.
+- Armazenamento local.
+- Cache para abertura offline após a primeira visita.
+
+Instalação:
+1. Publique a pasta em alojamento HTTPS.
+2. Abra o endereço no Chrome do Android.
+3. No menu do Chrome, escolha "Instalar app" ou "Adicionar ao ecrã inicial".
+
+Limitações importantes:
+- O PIN protege o acesso dentro desta aplicação neste dispositivo, mas não é segurança de nível bancário.
+- Se apagar os dados do navegador/aplicativo, poderá perder vendas e PIN.
+- Ainda não há sincronização Cloud nem integração com bot.
